@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个税计算器</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --ink: #202522;
+      --muted: #657069;
+      --line: #d9ded7;
+      --panel: #ffffff;
+      --green: #217553;
+      --green-dark: #164f3a;
+      --yellow: #f2bc4b;
+      --red: #c84d42;
+      --blue: #427aa1;
+      --shadow: 0 18px 45px rgba(27, 36, 31, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.85), rgba(246,247,244,0.9)),
+        radial-gradient(circle at 15% 12%, rgba(242,188,75,0.22), transparent 28%),
+        radial-gradient(circle at 85% 8%, rgba(66,122,161,0.14), transparent 30%),
+        var(--bg);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 44px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(310px, 0.9fr);
+      gap: 26px;
+      align-items: end;
+      padding: 12px 0 22px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      max-width: 680px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric,
+    .panel,
+    .input-row,
+    table {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.88);
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      min-height: 106px;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 28px;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: none;
+      background: #fff;
+    }
+
+    .input-row input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      font-size: 20px;
+      background: transparent;
+    }
+
+    .input-row small {
+      flex: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .range-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .range-line output {
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .hint {
+      margin: 18px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border: 0;
+      border-collapse: collapse;
+      box-shadow: none;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      color: var(--muted);
+      background: #f3f6f1;
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fbfcfa;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tax {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .net {
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .bars {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 92px;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e8ece5;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--yellow), var(--red));
+    }
+
+    @media (max-width: 860px) {
+      header,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: min(100% - 22px, 1180px);
+        padding-top: 20px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .result-head {
+        display: block;
+      }
+
+      .pill {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <section>
+        <h1>个税计算器</h1>
+        <p class="intro">输入每月税前收入和公积金比例，自动按 12 个月累计预扣法计算社保、公积金、每月个税和到手收入。</p>
+      </section>
+      <section class="summary" aria-label="年度汇总">
+        <div class="metric">
+          <span>全年预扣个税</span>
+          <strong id="yearTax">¥0.00</strong>
+        </div>
+        <div class="metric">
+          <span>全年到手收入</span>
+          <strong id="yearNet">¥0.00</strong>
+        </div>
+        <div class="metric">
+          <span>月社保</span>
+          <strong id="monthSocial">¥0.00</strong>
+        </div>
+        <div class="metric">
+          <span>月公积金</span>
+          <strong id="monthFund">¥0.00</strong>
+        </div>
+      </section>
+    </header>
+
+    <section class="grid">
+      <aside class="panel">
+        <h2>输入</h2>
+        <label for="income">每月税前总收入</label>
+        <div class="input-row">
+          <small>¥</small>
+          <input id="income" type="number" min="0" step="100" value="20000" inputmode="decimal">
+          <small>/ 月</small>
+        </div>
+
+        <label for="fundRate">公积金比例</label>
+        <input id="fundRate" type="range" min="5" max="12" step="0.5" value="12">
+        <div class="range-line">
+          <span>5%</span>
+          <output id="fundRateText" for="fundRate">12%</output>
+          <span>12%</span>
+        </div>
+
+        <label for="extraDeduction">专项附加扣除</label>
+        <div class="input-row">
+          <small>¥</small>
+          <input id="extraDeduction" type="number" min="0" step="100" value="0" inputmode="decimal">
+          <small>/ 月</small>
+        </div>
+
+        <p class="hint">默认社保个人部分按 8% 计算，基本减除费用按 5000 元/月计算。这里未处理社保、公积金缴费基数上下限、年终奖、一次性收入和各地差异。</p>
+      </aside>
+
+      <section class="panel">
+        <div class="result-head">
+          <h2>每月明细</h2>
+          <span class="pill">累计预扣：后面月份会根据累计应纳税所得额变化</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>月份</th>
+                <th>税前收入</th>
+                <th>社保 8%</th>
+                <th>公积金</th>
+                <th>累计应纳税所得额</th>
+                <th>当月个税</th>
+                <th>税后到手</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="bars" id="bars" aria-label="每月个税柱状图"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const incomeInput = document.querySelector("#income");
+    const fundRateInput = document.querySelector("#fundRate");
+    const fundRateText = document.querySelector("#fundRateText");
+    const extraDeductionInput = document.querySelector("#extraDeduction");
+    const rows = document.querySelector("#rows");
+    const bars = document.querySelector("#bars");
+    const yearTax = document.querySelector("#yearTax");
+    const yearNet = document.querySelector("#yearNet");
+    const monthSocial = document.querySelector("#monthSocial");
+    const monthFund = document.querySelector("#monthFund");
+
+    const brackets = [
+      { max: 36000, rate: 0.03, quick: 0 },
+      { max: 144000, rate: 0.10, quick: 2520 },
+      { max: 300000, rate: 0.20, quick: 16920 },
+      { max: 420000, rate: 0.25, quick: 31920 },
+      { max: 660000, rate: 0.30, quick: 52920 },
+      { max: 960000, rate: 0.35, quick: 85920 },
+      { max: Infinity, rate: 0.45, quick: 181920 }
+    ];
+
+    function money(value) {
+      return new Intl.NumberFormat("zh-CN", {
+        style: "currency",
+        currency: "CNY",
+        minimumFractionDigits: 2
+      }).format(value);
+    }
+
+    function taxFor(taxable) {
+      const amount = Math.max(0, taxable);
+      const bracket = brackets.find((item) => amount <= item.max);
+      return Math.max(0, amount * bracket.rate - bracket.quick);
+    }
+
+    function clampNumber(value, fallback = 0) {
+      const number = Number(value);
+      return Number.isFinite(number) && number >= 0 ? number : fallback;
+    }
+
+    function calculate() {
+      const income = clampNumber(incomeInput.value);
+      const fundRate = Number(fundRateInput.value) / 100;
+      const extraDeduction = clampNumber(extraDeductionInput.value);
+      const social = income * 0.08;
+      const fund = income * fundRate;
+      let paidTax = 0;
+      let totalTax = 0;
+      let totalNet = 0;
+      const records = [];
+
+      for (let month = 1; month <= 12; month += 1) {
+        const cumulativeIncome = income * month;
+        const cumulativeSocial = social * month;
+        const cumulativeFund = fund * month;
+        const cumulativeBasicDeduction = 5000 * month;
+        const cumulativeExtraDeduction = extraDeduction * month;
+        const cumulativeTaxable = cumulativeIncome - cumulativeSocial - cumulativeFund - cumulativeBasicDeduction - cumulativeExtraDeduction;
+        const cumulativeTax = taxFor(cumulativeTaxable);
+        const monthlyTax = Math.max(0, cumulativeTax - paidTax);
+        const net = income - social - fund - monthlyTax;
+
+        paidTax += monthlyTax;
+        totalTax += monthlyTax;
+        totalNet += net;
+        records.push({ month, income, social, fund, cumulativeTaxable, monthlyTax, net });
+      }
+
+      render(records, totalTax, totalNet, social, fund);
+      fundRateText.value = `${(fundRate * 100).toFixed(fundRate % 0.01 === 0 ? 0 : 1)}%`;
+    }
+
+    function render(records, totalTax, totalNet, social, fund) {
+      rows.innerHTML = records.map((record) => `
+        <tr>
+          <td>${record.month} 月</td>
+          <td>${money(record.income)}</td>
+          <td>${money(record.social)}</td>
+          <td>${money(record.fund)}</td>
+          <td>${money(Math.max(0, record.cumulativeTaxable))}</td>
+          <td class="tax">${money(record.monthlyTax)}</td>
+          <td class="net">${money(record.net)}</td>
+        </tr>
+      `).join("");
+
+      const maxTax = Math.max(...records.map((record) => record.monthlyTax), 1);
+      bars.innerHTML = records.map((record) => {
+        const width = Math.max(2, (record.monthlyTax / maxTax) * 100);
+        return `
+          <div class="bar-row">
+            <span>${record.month} 月</span>
+            <div class="bar"><span style="width: ${width}%"></span></div>
+            <strong>${money(record.monthlyTax)}</strong>
+          </div>
+        `;
+      }).join("");
+
+      yearTax.textContent = money(totalTax);
+      yearNet.textContent = money(totalNet);
+      monthSocial.textContent = money(social);
+      monthFund.textContent = money(fund);
+    }
+
+    [incomeInput, fundRateInput, extraDeductionInput].forEach((input) => {
+      input.addEventListener("input", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
